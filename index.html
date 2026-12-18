@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Titanic Survival Predictor</title>
+  <style>
+    :root { font-family: Georgia, "Times New Roman", serif; color: #183343; background: #edf3f1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    main { width: min(520px, 100%); background: #fff; border: 1px solid #cbd8d4; border-radius: 8px; padding: 28px; box-shadow: 0 14px 40px rgba(27, 59, 70, .12); }
+    h1 { margin: 0 0 8px; font-size: 30px; }
+    p { margin: 0 0 22px; color: #5d7077; }
+    form { display: grid; gap: 16px; }
+    label { display: grid; gap: 7px; font-weight: 700; }
+    input, select, button { width: 100%; min-height: 44px; border-radius: 6px; font: inherit; }
+    input, select { border: 1px solid #aebfba; background: #f9fbfa; padding: 8px 10px; }
+    button { border: 0; background: #c96f45; color: white; font-weight: 700; cursor: pointer; }
+    #result { margin-top: 20px; padding: 16px; border-left: 4px solid #c96f45; background: #f5f8f7; display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Titanic Survival Predictor</h1>
+    <p>Educational prediction using the Project 04 Decision Tree model.</p>
+    <form id="predictor">
+      <label>Ticket class
+        <select name="pclass"><option>1</option><option>2</option><option selected>3</option></select>
+      </label>
+      <label>Sex
+        <select name="sex"><option>Female</option><option>Male</option></select>
+      </label>
+      <label>Age
+        <input name="age" type="number" min="1" max="80" value="30">
+      </label>
+      <label>Fare
+        <input name="fare" type="number" min="0" max="500" step="0.1" value="30">
+      </label>
+      <button type="submit">Predict survival</button>
+    </form>
+    <div id="result"></div>
+  </main>
+  <script>
+    const left = [1,2,3,4,-1,-1,7,-1,-1,10,11,-1,-1,14,-1,-1,17,18,19,-1,-1,22,-1,-1,25,26,-1,-1,29,-1,-1];
+    const right = [16,9,6,5,-1,-1,8,-1,-1,13,12,-1,-1,15,-1,-1,24,21,20,-1,-1,23,-1,-1,28,27,-1,-1,30,-1,-1];
+    const threshold = [0.5,1.5,36.5,127.816650390625,-2,-2,75.5,-2,-2,9.5,26.949999809265137,-2,-2,32.25,-2,-2,2.5,2.5,1.5,-2,-2,56.5,-2,-2,20.800000190734863,36.5,-2,-2,31.331250190734863,-2,-2];
+    const feature = [1,0,2,3,-2,-2,2,-2,-2,2,3,-2,-2,2,-2,-2,0,2,0,-2,-2,2,-2,-2,3,2,-2,-2,3,-2,-2];
+    const value = [[0.5936952714535902,0.4063047285464098],[0.7917808219178082,0.20821917808219179],[0.5903614457831325,0.40963855421686746],[0.4117647058823529,0.5882352941176471],[0.3448275862068966,0.6551724137931034],[0.8,0.2],[0.7142857142857143,0.2857142857142857],[0.7291666666666666,0.2708333333333333],[0,1],[0.851063829787234,0.14893617021276595],[0.44,0.56],[0.09090909090909091,0.9090909090909091],[0.7142857142857143,0.2857142857142857],[0.8910505836575876,0.10894941634241245],[0.8603351955307262,0.13966480446927373],[0.9615384615384616,0.038461538461538464],[0.24271844660194175,0.7572815533980582],[0.05426356589147287,0.9457364341085271],[0.5,0.5],[1,0],[0,1],[0.047244094488188976,0.952755905511811],[0.04065040650406504,0.959349593495935],[0.25,0.75],[0.5584415584415584,0.44155844155844154],[0.4666666666666667,0.5333333333333333],[0.4074074074074074,0.5925925925925926],[1,0],[0.8823529411764706,0.11764705882352941],[1,0],[0.6666666666666666,0.3333333333333333]];
+
+    const form = document.querySelector('#predictor');
+    const result = document.querySelector('#result');
+
+    function predict(node, inputs) {
+      while (left[node] !== -1) {
+        node = inputs[feature[node]] <= threshold[node] ? left[node] : right[node];
+      }
+      return value[node];
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const inputs = [
+        Number(data.get('pclass')),
+        data.get('sex') === 'Female' ? 1 : 0,
+        Number(data.get('age')),
+        Number(data.get('fare'))
+      ];
+      const probabilities = predict(0, inputs);
+      const survived = probabilities[1] >= probabilities[0];
+      result.style.display = 'block';
+      result.innerHTML = `<strong>${survived ? 'The model predicts: survived.' : 'The model predicts: did not survive.'}</strong><br>Estimated chance of survival: ${(probabilities[1] * 100).toFixed(0)}%`;
+    });
+  </script>
+</body>
+</html>
